@@ -1,4 +1,4 @@
-"""My AI — User Settings Manager.
+r"""My AI — User Settings Manager.
 
 Provides a simple JSON-backed settings store in %APPDATA%\Antigravity\settings.json
 so non-technical users can configure the assistant without editing .env files.
@@ -15,8 +15,11 @@ future versions are automatically available without breaking existing installs.
 """
 
 import json
+import logging
 import os
 from typing import Any
+
+log = logging.getLogger(__name__)
 
 _APP_NAME = "Antigravity"
 _SETTINGS_DIR = os.path.join(os.environ.get("APPDATA", os.path.expanduser("~")), _APP_NAME)
@@ -53,8 +56,8 @@ def load_settings() -> dict[str, Any]:
                 stored = json.load(fh)
             if isinstance(stored, dict):
                 settings.update(stored)
-        except Exception:  # noqa: BLE001
-            pass  # Corrupt file — use defaults silently
+        except Exception as _e:  # noqa: BLE001
+            log.debug("Settings file corrupt or unreadable, using defaults: %s", _e)
     _cache = settings
     return settings
 
@@ -87,7 +90,7 @@ def get(key: str, default: Any = None) -> Any:
     return _cache.get(key, _DEFAULTS.get(key, default))  # type: ignore[union-attr]
 
 
-def set(key: str, value: Any) -> None:  # noqa: A001
+def set(key: str, value: Any) -> None:
     """Update a single setting and persist to disk.
 
     Args:

@@ -10,10 +10,10 @@ Usage:
     python tray.py
 """
 
+import os
 import subprocess
 import sys
 import threading
-import os
 
 
 def _get_icon():
@@ -28,7 +28,6 @@ def _get_icon():
         return img
     except ImportError:
         # Pillow not installed — generate minimal icon without it
-        import ctypes
         return None
 
 
@@ -58,9 +57,8 @@ def _quit(icon, item):
 
 
 def main():
-    try:
-        import pystray
-    except ImportError:
+    import importlib.util
+    if importlib.util.find_spec("pystray") is None:
         print("pystray is not installed. Run: pip install pystray pillow")
         print("Falling back to launching text mode directly...")
         _launch_mode("main.py")

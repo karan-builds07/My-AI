@@ -37,7 +37,7 @@ def _is_safe_url(url: str) -> bool:
     """Check if URL belongs to an allowed trusted media domain."""
     try:
         from urllib.parse import urlparse
-        host = urlparse(url).netloc.lower().lstrip("www.").split(":")[0]
+        host = urlparse(url).netloc.lower().removeprefix("www.").split(":")[0]
         return any(host == d or host.endswith("." + d) for d in _ALLOWED_DOMAINS)
     except Exception:  # noqa: BLE001
         return False
