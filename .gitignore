@@ -1,0 +1,55 @@
+# Environment & secrets
+.env
+.env.*
+
+# Temporary audio files
+temp_*.wav
+temp_*.mp3
+gojo_final.wav
+
+# Python
+__pycache__/
+*.pyc
+
+# Virtual environments
+zoro_env/
+zoro_env310/
+production_env/
+
+# Model files (too large for git — provide separately)
+*.pth
+*.pt
+*.index
+*.onnx
+
+# Legacy RVC assets (isolated, not shipped in installer)
+legacy_rvc_assets/
+
+# Screenshots
+screenshot_*.png
+
+# Log files
+*.log
+
+# Stress test output
+stress_test_results.json
+stress_test_output.txt
+
+# Conversation history (user data, not tracked)
+conversation_history.json
+
+# User settings (user data, not tracked)
+settings.json
+
+# Build / dist output
+build/
+dist/
+*.exe
+
+# Packed project dump
+my_entire_project.txt
+
+# IDE / editor
+.vscode/
+.idea/
+*.swp

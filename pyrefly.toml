@@ -1,0 +1,18 @@
+project-includes = [
+    "**/*.py*",
+    "**/*.ipynb",
+]
+
+project-excludes = [
+    "**/zoro_env310/**",
+    "**/_pyrefly_virtual/**",
+    "**/_pyrefly_virtual_/**",
+    "**/.gemini/**",
+    "**/scratch/**",
+]
+
+python-interpreter-path = "zoro_env310/Scripts/python.exe"
+
+site-package-path = [
+    "zoro_env310/Lib/site-packages",
+]

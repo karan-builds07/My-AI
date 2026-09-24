@@ -1,0 +1,15 @@
+# Core AI & LLM
+groq==1.5.0
+
+# HTTP Requests & Web Services
+requests==2.34.2
+
+# GUI Automation & Clipboard
+PyAutoGUI==0.9.54
+pyperclip==1.11.0
+
+# Media & Video Downloader
+yt-dlp==2026.7.4
+
+# Windows Runtime / Geolocation
+winsdk==1.0.0b10

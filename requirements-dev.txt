@@ -1,0 +1,9 @@
+# Antigravity — Development, Testing & Code Quality
+# Install: pip install -r requirements-dev.txt
+-r requirements-voice.txt
+
+# Code Quality & Linting
+ruff==0.16.7
+
+# Testing & Typing
+pytest==9.1.1

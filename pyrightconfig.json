@@ -1,0 +1,12 @@
+{
+  "venvPath": "c:\\project antigravity",
+  "venv": "zoro_env310",
+  "extraPaths": [
+    "c:\\project antigravity",
+    "c:\\project antigravity\\zoro_env310\\Lib\\site-packages"
+  ],
+  "typeCheckingMode": "basic",
+  "reportMissingTypeStubs": false,
+  "reportMissingImports": false,
+  "reportMissingModuleSource": false
+}

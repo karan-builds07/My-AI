@@ -1,0 +1,31 @@
+# Antigravity — Python 3.10 Dependencies
+# Install: pip install -r requirements.txt
+
+# Core AI
+groq>=0.11.0
+
+# Speech Recognition
+SpeechRecognition>=3.10.0
+PyAudio>=0.2.14
+
+# Text-to-Speech
+edge-tts>=6.1.0
+
+# Audio Playback
+pygame>=2.5.0
+
+# Voice Cloning (RVC) — requires CUDA GPU
+rvc-python>=0.2.0
+
+# System Control
+pyautogui>=0.9.54
+pyperclip>=1.8.2
+
+# Video/Audio Downloading
+yt-dlp>=2024.1.0
+
+# HTTP Requests
+requests>=2.31.0
+
+# Windows SDK (location services)
+winsdk>=1.0.0b10

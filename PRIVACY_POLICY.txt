@@ -1,0 +1,76 @@
+PRIVACY POLICY — My AI (Project Antigravity)
+Last Updated: September 2026
+
+My AI is a local desktop application. This privacy policy explains what data is
+accessed, processed, and transmitted when you use the software.
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+1. DATA WE COLLECT AND PROCESS
+
+   a) GROQ API KEY
+      Your Groq API key is encrypted with the Windows Data Protection API (DPAPI)
+      and stored locally in %APPDATA%\Antigravity\credentials.bin. It is NEVER
+      written to a plain-text file, logged, or transmitted to any server other
+      than api.groq.com (which requires it to process your requests).
+
+   b) CONVERSATION TEXT
+      Text you type or speak is sent to Groq's cloud API servers to generate AI
+      responses. Groq's own privacy policy governs how they process this data.
+      Conversation history is stored locally in:
+        %APPDATA%\Antigravity\data\conversation_history.json
+      This file is NEVER uploaded or transmitted anywhere by this application.
+
+   c) VOICE AUDIO
+      When using Voice Mode, microphone audio is recorded in-memory and sent to
+      Groq's Whisper speech-to-text API for transcription. Audio is NOT saved
+      to disk and is NOT retained after transcription completes.
+
+   d) LOCATION DATA
+      If available, the app queries the Windows Geolocation API (opt-in by OS
+      permission settings) and OpenStreetMap's Nominatim service for reverse
+      geocoding. This is used solely to inject local context (city, time zone)
+      into AI prompts. No location data is stored or transmitted beyond this use.
+
+   e) WEATHER DATA
+      Current weather is fetched from Open-Meteo (https://open-meteo.com/), a
+      free and open service. No personally identifiable information is sent.
+
+   f) SCREENSHOTS
+      Screenshots captured by the "take a screenshot" command are saved locally
+      to ~/Pictures/Screenshots/ and are NOT transmitted anywhere.
+
+   g) DOWNLOADED MEDIA
+      Media downloaded via the "download" command is saved locally to your
+      ~/Downloads/ folder and is NOT transmitted anywhere.
+
+2. DATA WE DO NOT COLLECT
+
+   My AI does NOT:
+   - Collect analytics, telemetry, or usage statistics.
+   - Upload conversation history, screenshots, or downloaded files anywhere.
+   - Transmit your Windows username, machine name, or hardware identifiers.
+   - Use cookies or tracking technologies of any kind.
+   - Require account creation or registration.
+
+3. THIRD-PARTY SERVICES
+
+   My AI integrates with these external services, each governed by their own
+   privacy policies:
+   - Groq API (LLM inference & Whisper STT): https://groq.com/privacy-policy/
+   - Microsoft Edge TTS (speech synthesis): https://privacy.microsoft.com/
+   - Open-Meteo (weather): https://open-meteo.com/en/terms
+   - OpenStreetMap Nominatim (geocoding): https://osmfoundation.org/wiki/Privacy_Policy
+
+4. DATA SECURITY
+
+   - API keys are encrypted with DPAPI and bound to your Windows user profile.
+   - No plaintext credentials are stored on disk.
+   - All AI actions are routed through explicitly typed function schemas,
+     preventing arbitrary shell command execution.
+
+5. CONTACT
+
+   For privacy concerns or questions, open an issue on the project repository.
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
