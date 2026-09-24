@@ -4,7 +4,7 @@
 #define MyAppName "My AI"
 #define MyAppVersion "1.1.0"
 #define MyAppPublisher "Project Antigravity"
-#define MyAppURL "https://github.com/project-antigravity/my-ai"
+#define MyAppURL "https://github.com/Karan728378/My-AI"
 #define MyAppExeName "Antigravity.bat"
 #define MyAppIconFile "assets\myai.ico"
 

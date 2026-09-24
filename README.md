@@ -10,6 +10,7 @@
 [![Tests](https://img.shields.io/badge/tests-45%20passed-brightgreen?style=flat-square)](tests/)
 [![License](https://img.shields.io/badge/license-MIT-orange?style=flat-square)](LICENSE.txt)
 [![Platform](https://img.shields.io/badge/platform-Windows%2010%2F11-blue?style=flat-square)](https://www.microsoft.com/windows)
+[![GitHub](https://img.shields.io/badge/GitHub-Karan728378%2FMy--AI-black?style=flat-square&logo=github)](https://github.com/Karan728378/My-AI)
 
 </div>
 
