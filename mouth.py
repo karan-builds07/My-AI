@@ -54,16 +54,16 @@ atexit.register(_cleanup)
 # SLANG PRONUNCIATION FIXER (shared by all TTS paths)
 # ---------------------------------------------------------
 _SLANG_MAP = {
-    r'\blol\b': 'lawl',
-    r'\bwtf\b': 'what the fuck',
-    r'\bwth\b': 'what the hell',
-    r'\bomg\b': 'oh my god',
-    r'\brnc\b': 'right now bro',
-    r'\bbtw\b': 'by the way',
-    r'\bidk\b': 'I don\'t know',
-    r'\bbrb\b': 'be right back',
-    r'\bsmh\b': 'shaking my head',
-    r'\bimo\b': 'in my opinion',
+    r"\blol\b": "lawl",
+    r"\bwtf\b": "what the fuck",
+    r"\bwth\b": "what the hell",
+    r"\bomg\b": "oh my god",
+    r"\brnc\b": "right now bro",
+    r"\bbtw\b": "by the way",
+    r"\bidk\b": "I don't know",
+    r"\bbrb\b": "be right back",
+    r"\bsmh\b": "shaking my head",
+    r"\bimo\b": "in my opinion",
 }
 
 
@@ -79,9 +79,9 @@ def fix_slang_pronunciation(text):
 # ---------------------------------------------------------
 def _pick_voice(text):
     """Auto-detect language and return the appropriate Edge TTS voice."""
-    if re.search(r'[\u0900-\u097F]', text):
-        return VOICE_HI      # Native Hindi male voice
-    return VOICE_EN          # Indian-English male voice
+    if re.search(r"[\u0900-\u097F]", text):
+        return VOICE_HI  # Native Hindi male voice
+    return VOICE_EN  # Indian-English male voice
 
 
 # ---------------------------------------------------------
@@ -101,28 +101,35 @@ def _get_vc():
             return None
 
         if not is_cuda_available():
-            log.warning("CUDA is not available on this system; skipping RVC GPU voice filter.")
+            log.warning(
+                "CUDA is not available on this system; skipping RVC GPU voice filter."
+            )
             return None
 
         model_path = RVC_MODEL_PATH
         index_path = RVC_INDEX_PATH
 
         if not os.path.exists(model_path):
-            log.warning("RVC model weight '%s' not found; skipping RVC filter.", model_path)
+            log.warning(
+                "RVC model weight '%s' not found; skipping RVC filter.", model_path
+            )
             return None
 
         try:
             from rvc_python.infer import RVCInference as VoiceClone  # type: ignore
+
             print("\n🧠 Loading RVC Voice Filter into GPU VRAM...")
             _vc = VoiceClone(
                 model_path=model_path,
                 index_path=index_path if os.path.exists(index_path) else "",
-                device=CUDA_DEVICE
+                device=CUDA_DEVICE,
             )
             print("✅ Local RVC Engine Loaded!")
             log.info("RVC voice filter loaded into GPU VRAM")
         except Exception as e:  # noqa: BLE001
-            log.error("Failed to load RVC engine: %s (falling back to base Edge-TTS)", e)
+            log.error(
+                "Failed to load RVC engine: %s (falling back to base Edge-TTS)", e
+            )
             _vc = None
     return _vc
 
@@ -169,6 +176,7 @@ def _run_async(coro):
     else:
         # Called from inside an async context — run in a thread pool
         import concurrent.futures
+
         with concurrent.futures.ThreadPoolExecutor(max_workers=1) as pool:
             future = pool.submit(asyncio.run, coro)
             return future.result()
@@ -185,9 +193,13 @@ def speak(text):
     locking issues on Windows.
     """
     _pfx = f"{ASSISTANT_NAME.lower()}_" if ASSISTANT_NAME else "assistant_"
-    with tempfile.NamedTemporaryFile(suffix=".mp3", prefix=f"{_pfx}base_", delete=False) as base_tmp:
+    with tempfile.NamedTemporaryFile(
+        suffix=".mp3", prefix=f"{_pfx}base_", delete=False
+    ) as base_tmp:
         base_audio = base_tmp.name
-    with tempfile.NamedTemporaryFile(suffix=".wav", prefix=f"{_pfx}final_", delete=False) as final_tmp:
+    with tempfile.NamedTemporaryFile(
+        suffix=".wav", prefix=f"{_pfx}final_", delete=False
+    ) as final_tmp:
         final_audio = final_tmp.name
 
     try:
@@ -201,12 +213,16 @@ def speak(text):
         vc = _get_vc()
         if vc is not None:
             try:
-                vc.set_params(f0up_key=-4, f0method='rmvpe', index_rate=0.75)
+                vc.set_params(f0up_key=-4, f0method="rmvpe", index_rate=0.75)
                 vc.infer_file(base_audio, final_audio)
                 _play_audio(final_audio)
             except Exception as rvc_err:  # noqa: BLE001
-                log.warning("RVC inference failed: %s (falling back to base Edge-TTS)", rvc_err)
-                print(f"⚠️ RVC voice filter failed: {rvc_err}. Playing base audio instead.")
+                log.warning(
+                    "RVC inference failed: %s (falling back to base Edge-TTS)", rvc_err
+                )
+                print(
+                    f"⚠️ RVC voice filter failed: {rvc_err}. Playing base audio instead."
+                )
                 _play_audio(base_audio)
         else:
             # Fallback: Play base Edge-TTS audio directly
@@ -235,7 +251,9 @@ def speak_fast(text, voice=None, rate="+15%"):
         rate:  Speech rate modifier (default +15% for natural pace).
     """
     _pfx = f"{ASSISTANT_NAME.lower()}_" if ASSISTANT_NAME else "assistant_"
-    with tempfile.NamedTemporaryFile(suffix=".mp3", prefix=f"{_pfx}fast_", delete=False) as tmp:
+    with tempfile.NamedTemporaryFile(
+        suffix=".mp3", prefix=f"{_pfx}fast_", delete=False
+    ) as tmp:
         tmp_file = tmp.name
 
     try:
@@ -275,11 +293,17 @@ def speak_stream(sentence_iterator, voice=None, rate="+15%"):
                     continue
 
                 _pfx = f"{ASSISTANT_NAME.lower()}_" if ASSISTANT_NAME else "assistant_"
-                with tempfile.NamedTemporaryFile(suffix=".mp3", prefix=f"{_pfx}stream_", delete=False) as tmp:
+                with tempfile.NamedTemporaryFile(
+                    suffix=".mp3", prefix=f"{_pfx}stream_", delete=False
+                ) as tmp:
                     tmp_file = tmp.name
 
                 try:
-                    _run_async(_generate_base_audio(sentence_clean, tmp_file, voice=voice, rate=rate))
+                    _run_async(
+                        _generate_base_audio(
+                            sentence_clean, tmp_file, voice=voice, rate=rate
+                        )
+                    )
                     audio_queue.put(tmp_file)
                 except Exception as gen_err:  # noqa: BLE001
                     log.error("Error generating stream chunk: %s", gen_err)
@@ -324,4 +348,3 @@ def speak_stream(sentence_iterator, voice=None, rate="+15%"):
                     os.remove(leftover)
             except Exception:  # noqa: BLE001, S110
                 pass
-

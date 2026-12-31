@@ -6,6 +6,61 @@ Versioning follows [Semantic Versioning](https://semver.org/).
 
 ---
 
+## [1.2.0] — Unreleased
+
+### Added
+- **Settings Integration**: Connected `settings.py` into `config.py` via `_cfg()`
+  (priority: env/`.env` → `%APPDATA%\Antigravity\settings.json` → built-in defaults).
+- **Expanded Unit Tests**: Added `tests/test_config_and_security.py` covering
+  configuration precedence, CUDA compatibility exports, `downloader._is_safe_url()`
+  allowlist/spoofing edge cases, `settings.py` persistence/corruption fallback,
+  and `None`-client guards for `brain.py` and `ears.py` (57 total tests).
+
+### Changed
+- **Configuration Single Source of Truth**: Aligned `APP_VERSION` (`1.2.0`),
+  `PRIMARY_MODEL` (`llama-3.3-70b-versatile`), `USER_NAME` (`User`), and
+  `USER_AGENT_STRING` (`MyAIAssistant/1.2.0`) across `config.py`, `settings.py`,
+  `installer.iss`, and `README.md`.
+- **Dynamic Groq Client Lookup**: Updated `brain.py`, `ears.py`, and
+  `stress_test.py` to read `config.groq_client` dynamically (with graceful
+  handling when `None`) so `reinitialize_groq_client()` takes effect everywhere.
+- **Downloads Directory**: Changed default `DOWNLOADS_DIR` to `~/Downloads/MyAI`.
+- **Onboarding Readiness**: Updated `config.py` so `groq_client` can be `None`
+  at startup when no API key is present and re-initialized later via
+  `reinitialize_groq_client(api_key)` (which now rejects empty keys).
+- **Rotating Production Logs**: Updated `logger.py` to use `RotatingFileHandler`
+  (5 MB × 3 backups) under `%LOCALAPPDATA%\MyAI\logs\myai.log` (logger name `myai`).
+- **Command Router Cleanup**: Consolidated duplicated kill-app regex logic in
+  `commands.py` to reuse `_extract_kill_app_name()`.
+- **Repository Cleanup & Docs**: Moved historical v1.1.0 audit/dossier reports
+  to `docs/`, rewrote `README.md` with accurate cloud/local disclosures, updated
+  `PRIVACY_POLICY.txt` (`wttr.in`, `ipapi.co`, `~/Downloads/MyAI`, rotating logs),
+  expanded `.gitignore`, and updated repository links to
+  `https://github.com/karan-builds07/My-AI`.
+
+### Security
+- **Removed `shell=True`**: Changed `app_controls.py` StartApps launch to an
+  argument list (`["explorer.exe", f"shell:AppsFolder\\{appid}"]`) and switched
+  PowerShell `Get-StartApps` filtering from regex `-match` to `-like`.
+- **Hardened URL Allowlist**: Updated `downloader._is_safe_url()` to validate
+  `http`/`https` scheme and use `parsed.hostname`.
+- **Hardened DPAPI Store**: Updated `credential_store.py` to use
+  `ctypes.create_string_buffer`, validate blob header/body lengths on read, and
+  write credential blobs atomically via temp file + `os.replace`.
+
+### Fixed
+- **RVC Backward Compatibility**: Restored `CUDA_DEVICE` and `is_cuda_available()`
+  in `config.py` so `mouth.py` and `tests/test_mouth.py` import cleanly while
+  keeping RVC disabled by default in production (`RVC_MODEL_NAME = ""`).
+- **Installer Icon Packaging**: Added `assets\myai.ico` to `installer.iss`
+  `[Files]` so Start Menu, Desktop, and Uninstall icons exist on installed systems.
+- **Lint Compliance**: Replaced blind `except Exception` handlers in `config.py`
+  and `downloader.py` with specific exception tuples.
+- **Line Endings**: Normalized `tests/test_credential_store.py` to LF with a
+  trailing newline (resolved a `ruff 0.16.7` format-check panic).
+
+---
+
 ## [1.1.0] — 2026-09-17
 
 ### Security

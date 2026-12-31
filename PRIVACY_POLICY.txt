@@ -1,5 +1,5 @@
 PRIVACY POLICY — My AI (Project Antigravity)
-Last Updated: September 2026
+Last Updated: December 2026
 
 My AI is a local desktop application. This privacy policy explains what data is
 accessed, processed, and transmitted when you use the software.
@@ -18,7 +18,8 @@ accessed, processed, and transmitted when you use the software.
       Text you type or speak is sent to Groq's cloud API servers to generate AI
       responses. Groq's own privacy policy governs how they process this data.
       Conversation history is stored locally in:
-        %APPDATA%\Antigravity\data\conversation_history.json
+        data/conversation_history.json (packaged install) or
+        conversation_history.json (source checkout)
       This file is NEVER uploaded or transmitted anywhere by this application.
 
    c) VOICE AUDIO
@@ -29,12 +30,14 @@ accessed, processed, and transmitted when you use the software.
    d) LOCATION DATA
       If available, the app queries the Windows Geolocation API (opt-in by OS
       permission settings) and OpenStreetMap's Nominatim service for reverse
-      geocoding. This is used solely to inject local context (city, time zone)
-      into AI prompts. No location data is stored or transmitted beyond this use.
+      geocoding. If Windows location services are unavailable, it falls back to
+      IP-based approximate geolocation via ipapi.co (https://ipapi.co/json/).
+      This is used solely to inject local context (city, time zone) into AI
+      prompts. No location data is persisted to disk.
 
    e) WEATHER DATA
-      Current weather is fetched from Open-Meteo (https://open-meteo.com/), a
-      free and open service. No personally identifiable information is sent.
+      Current weather is fetched from wttr.in (https://wttr.in/). No account
+      identifiers are sent, though the request originates from your IP address.
 
    f) SCREENSHOTS
       Screenshots captured by the "take a screenshot" command are saved locally
@@ -42,7 +45,11 @@ accessed, processed, and transmitted when you use the software.
 
    g) DOWNLOADED MEDIA
       Media downloaded via the "download" command is saved locally to your
-      ~/Downloads/ folder and is NOT transmitted anywhere.
+      ~/Downloads/MyAI/ folder and is NOT transmitted anywhere.
+
+   h) APPLICATION LOGS
+      Diagnostic logs are written locally to %LOCALAPPDATA%\MyAI\logs\myai.log
+      (rotating, max 5 MB per file with 3 backups). Logs are never uploaded.
 
 2. DATA WE DO NOT COLLECT
 
@@ -59,8 +66,9 @@ accessed, processed, and transmitted when you use the software.
    privacy policies:
    - Groq API (LLM inference & Whisper STT): https://groq.com/privacy-policy/
    - Microsoft Edge TTS (speech synthesis): https://privacy.microsoft.com/
-   - Open-Meteo (weather): https://open-meteo.com/en/terms
+   - wttr.in (weather): https://github.com/chubin/wttr.in
    - OpenStreetMap Nominatim (geocoding): https://osmfoundation.org/wiki/Privacy_Policy
+   - ipapi.co (fallback IP geolocation): https://ipapi.co/privacy/
 
 4. DATA SECURITY
 

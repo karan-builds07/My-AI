@@ -25,12 +25,8 @@ TOOL_DEFINITIONS: list[dict[str, Any]] = [
         "function": {
             "name": "take_screenshot",
             "description": "Capture a screenshot of the user's current desktop screen and save it to Pictures/Screenshots.",
-            "parameters": {
-                "type": "object",
-                "properties": {},
-                "required": []
-            }
-        }
+            "parameters": {"type": "object", "properties": {}, "required": []},
+        },
     },
     {
         "type": "function",
@@ -43,12 +39,12 @@ TOOL_DEFINITIONS: list[dict[str, Any]] = [
                     "delay_seconds": {
                         "type": "integer",
                         "description": "Number of seconds to wait before locking. Default 0 locks immediately.",
-                        "default": 0
+                        "default": 0,
                     }
                 },
-                "required": []
-            }
-        }
+                "required": [],
+            },
+        },
     },
     {
         "type": "function",
@@ -60,18 +56,25 @@ TOOL_DEFINITIONS: list[dict[str, Any]] = [
                 "properties": {
                     "action": {
                         "type": "string",
-                        "enum": ["volume_up", "volume_down", "mute_toggle", "play_pause", "next_track", "prev_track"],
-                        "description": "The media action to perform."
+                        "enum": [
+                            "volume_up",
+                            "volume_down",
+                            "mute_toggle",
+                            "play_pause",
+                            "next_track",
+                            "prev_track",
+                        ],
+                        "description": "The media action to perform.",
                     },
                     "steps": {
                         "type": "integer",
                         "description": "Steps for volume adjustments (each step is ~2%). Defaults to 5.",
-                        "default": 5
-                    }
+                        "default": 5,
+                    },
                 },
-                "required": ["action"]
-            }
-        }
+                "required": ["action"],
+            },
+        },
     },
     {
         "type": "function",
@@ -83,36 +86,28 @@ TOOL_DEFINITIONS: list[dict[str, Any]] = [
                 "properties": {
                     "app_name": {
                         "type": "string",
-                        "description": "Name of the application to open."
+                        "description": "Name of the application to open.",
                     }
                 },
-                "required": ["app_name"]
-            }
-        }
+                "required": ["app_name"],
+            },
+        },
     },
     {
         "type": "function",
         "function": {
             "name": "close_active_window",
             "description": "Close the currently active foreground window using Alt+F4 (protected from closing the assistant's own terminal).",
-            "parameters": {
-                "type": "object",
-                "properties": {},
-                "required": []
-            }
-        }
+            "parameters": {"type": "object", "properties": {}, "required": []},
+        },
     },
     {
         "type": "function",
         "function": {
             "name": "switch_window",
             "description": "Switch to the next active window using Alt+Tab.",
-            "parameters": {
-                "type": "object",
-                "properties": {},
-                "required": []
-            }
-        }
+            "parameters": {"type": "object", "properties": {}, "required": []},
+        },
     },
     {
         "type": "function",
@@ -124,30 +119,26 @@ TOOL_DEFINITIONS: list[dict[str, Any]] = [
                 "properties": {
                     "url": {
                         "type": "string",
-                        "description": "The HTTP/HTTPS URL of the video or audio to download."
+                        "description": "The HTTP/HTTPS URL of the video or audio to download.",
                     },
                     "audio_only": {
                         "type": "boolean",
                         "description": "True to extract audio as MP3; False to download best MP4 video.",
-                        "default": False
-                    }
+                        "default": False,
+                    },
                 },
-                "required": ["url"]
-            }
-        }
+                "required": ["url"],
+            },
+        },
     },
     {
         "type": "function",
         "function": {
             "name": "read_clipboard",
             "description": "Read the current text content from the Windows system clipboard.",
-            "parameters": {
-                "type": "object",
-                "properties": {},
-                "required": []
-            }
-        }
-    }
+            "parameters": {"type": "object", "properties": {}, "required": []},
+        },
+    },
 ]
 
 
@@ -178,7 +169,10 @@ def execute_tool(name: str, arguments: dict[str, Any]) -> tuple[bool, str]:
             success = system_utils.lock_screen(delay=delay)
             if success:
                 if delay > 0:
-                    return True, f"Workstation screen lock scheduled in {delay} seconds."
+                    return (
+                        True,
+                        f"Workstation screen lock scheduled in {delay} seconds.",
+                    )
                 return True, "Workstation locked successfully."
             return False, "Failed to lock workstation screen."
 
@@ -216,13 +210,19 @@ def execute_tool(name: str, arguments: dict[str, Any]) -> tuple[bool, str]:
 
         elif name == "close_active_window":
             if app_controls.is_own_terminal_active():
-                return False, "Blocked: Foreground window is the terminal running this assistant."
+                return (
+                    False,
+                    "Blocked: Foreground window is the terminal running this assistant.",
+                )
             res = app_controls.close_window()
             return res, "Closed active window." if res else "Failed to close window."
 
         elif name == "switch_window":
             res = app_controls.switch_window()
-            return res, "Switched to next window." if res else "Failed to switch window."
+            return (
+                res,
+                "Switched to next window." if res else "Failed to switch window.",
+            )
 
         elif name == "download_media":
             url = arguments.get("url", "").strip()
@@ -231,9 +231,15 @@ def execute_tool(name: str, arguments: dict[str, Any]) -> tuple[bool, str]:
                 return False, "No URL provided for download."
             status = downloader.download(url, audio_only=audio_only)
             if status == "FINISHED":
-                return True, "Download finished successfully and saved to Downloads folder."
+                return (
+                    True,
+                    "Download finished successfully and saved to Downloads folder.",
+                )
             elif status == "STARTED_BG":
-                return True, "Download started in background and will save to Downloads folder."
+                return (
+                    True,
+                    "Download started in background and will save to Downloads folder.",
+                )
             elif status == "DUPLICATE":
                 return True, "URL is already downloading in background."
             return False, "Download failed or URL is invalid."

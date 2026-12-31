@@ -30,7 +30,9 @@ class TestTools(unittest.TestCase):
     @patch("media_controls.volume_up")
     def test_execute_control_media(self, mock_vol):
         mock_vol.return_value = True
-        success, msg = tools.execute_tool("control_media", {"action": "volume_up", "steps": 3})
+        success, msg = tools.execute_tool(
+            "control_media", {"action": "volume_up", "steps": 3}
+        )
         self.assertTrue(success)
         mock_vol.assert_called_once_with(steps=3)
         self.assertIn("Volume increased", msg)

@@ -2,9 +2,9 @@
 ; Packaging standalone Embedded Python runtime and application
 
 #define MyAppName "My AI"
-#define MyAppVersion "1.1.0"
+#define MyAppVersion "1.2.0"
 #define MyAppPublisher "Project Antigravity"
-#define MyAppURL "https://github.com/Karan728378/My-AI"
+#define MyAppURL "https://github.com/karan-builds07/My-AI"
 #define MyAppExeName "Antigravity.bat"
 #define MyAppIconFile "assets\myai.ico"
 
@@ -47,7 +47,9 @@ Name: "desktopicon"; Description: "{cm:CreateDesktopIcon}"; GroupDescription: "{
 
 [Files]
 ; Application files — explicitly exclude .env files, credentials, and all neural model weights
-Source: "build\Antigravity\*"; DestDir: "{app}"; Flags: ignoreversion recursesubdirs createallsubdirs; Excludes: ".env,*.env,.env.*,credentials.*,*.pth,*.pt,*.index,*.onnx,legacy_rvc_assets\*"
+Source: "build\Antigravity\*"; DestDir: "{app}"; Flags: ignoreversion recursesubdirs createallsubdirs; Excludes: ".env,*.env,.env.*,credentials.*,*.pth,*.pt,*.index,*.onnx,legacy_rvc_assets\*,data\conversation_history.json,logs\*"
+; Ensure application icon is always installed (referenced by shortcuts and uninstall entry)
+Source: "assets\myai.ico"; DestDir: "{app}\assets"; Flags: ignoreversion
 
 [Icons]
 Name: "{autoprograms}\{#MyAppName}\{#MyAppName} (Text Mode)"; Filename: "{app}\Antigravity.bat"; WorkingDir: "{app}"; IconFilename: "{app}\assets\myai.ico"

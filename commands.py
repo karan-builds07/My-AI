@@ -34,7 +34,14 @@ except (AttributeError, io.UnsupportedOperation):
 # =============================================================
 
 # Common misspellings of "download" — kept in sync with trigger_words in @command
-_DOWNLOAD_KEYWORDS = {"download", "downlaod", "donwload", "downlod", "dowload", "dwnload"}
+_DOWNLOAD_KEYWORDS = {
+    "download",
+    "downlaod",
+    "donwload",
+    "downlod",
+    "dowload",
+    "dwnload",
+}
 
 # =============================================================
 # COMMAND REGISTRY
@@ -52,14 +59,18 @@ def command(name: str, trigger_words: Any, keyword_phrases: list[str] | None = N
         keyword_phrases: List of multi-word phrases to match in text_lower.
                          If None, trigger_words alone are sufficient.
     """
+
     def decorator(fn: Callable[..., Any]):
-        _commands.append({
-            "name": name,
-            "trigger_words": set(trigger_words),
-            "keyword_phrases": keyword_phrases,
-            "handler": fn,
-        })
+        _commands.append(
+            {
+                "name": name,
+                "trigger_words": set(trigger_words),
+                "keyword_phrases": keyword_phrases,
+                "handler": fn,
+            }
+        )
         return fn
+
     return decorator
 
 
@@ -83,11 +94,18 @@ def _get_all_trigger_words() -> set[str]:
 # COMMAND HANDLERS
 # =============================================================
 
+
 # --- Screen Recording (not yet implemented) ---
 @command(
     name="Screen Recording",
     trigger_words={"record", "recording"},
-    keyword_phrases=["screen record", "screen recording", "start recording", "record screen", "record my screen"],
+    keyword_phrases=[
+        "screen record",
+        "screen recording",
+        "start recording",
+        "record screen",
+        "record my screen",
+    ],
 )
 def _cmd_screen_record(text_lower, words, user_input):
     print("\u26a0\ufe0f Screen recording is not available yet.")
@@ -98,10 +116,19 @@ def _cmd_screen_record(text_lower, words, user_input):
 @command(
     name="Live Call Switch",
     trigger_words={"live", "call", "voice"},
-    keyword_phrases=["live call", "switch to call", "switch to live", "voice mode", "call mode", "talk to me"],
+    keyword_phrases=[
+        "live call",
+        "switch to call",
+        "switch to live",
+        "voice mode",
+        "call mode",
+        "talk to me",
+    ],
 )
 def _cmd_live_call(text_lower, words, user_input):
-    print("\U0001f4de To switch to live call mode, exit this and run: python live_call.py")
+    print(
+        "\U0001f4de To switch to live call mode, exit this and run: python live_call.py"
+    )
     return "Tell the user: To switch to live voice call mode, they need to exit this text mode by typing 'exit', then run 'python live_call.py' in the terminal. Keep it brief."
 
 
@@ -109,7 +136,13 @@ def _cmd_live_call(text_lower, words, user_input):
 @command(
     name="Screenshot",
     trigger_words={"screenshot", "screen", "capture", "snap"},
-    keyword_phrases=["screenshot", "screen shot", "capture screen", "take a screenshot", "snap screen"],
+    keyword_phrases=[
+        "screenshot",
+        "screen shot",
+        "capture screen",
+        "take a screenshot",
+        "snap screen",
+    ],
 )
 def _cmd_screenshot(text_lower, words, user_input):
     print(f"⚡ {ASSISTANT_LABEL} Triggered: Capturing screen...")
@@ -130,21 +163,34 @@ def _cmd_screenshot(text_lower, words, user_input):
 )
 def _cmd_lock_screen(text_lower, words, user_input):
     # Only fire when "lock" + system-related word
-    if not any(kw in text_lower for kw in ["screen", "pc", "computer", "system", "laptop"]):
+    if not any(
+        kw in text_lower for kw in ["screen", "pc", "computer", "system", "laptop"]
+    ):
         return None  # Not a lock command
 
     # Intent gate: only fire on imperative commands, not questions about locking.
     # A question opener at the START of the sentence = not a command, even if it
     # contains phrases like "lock the screen". Without this anchor, asking
     # "Why didn't you lock the screen?" would actually lock the PC.
-    is_question = bool(re.match(
-        r'^(how|why|what|when|where|did you|didn\'t|wasn\'t|isn\'t|are you|am i|can you)',
-        text_lower
-    ))
-    is_imperative = any(kw in text_lower for kw in [
-        "lock my", "lock the", "lock this", "lock screen", "lock pc",
-        "lock system", "lock laptop", "lock computer"
-    ])
+    is_question = bool(
+        re.match(
+            r"^(how|why|what|when|where|did you|didn\'t|wasn\'t|isn\'t|are you|am i|can you)",
+            text_lower,
+        )
+    )
+    is_imperative = any(
+        kw in text_lower
+        for kw in [
+            "lock my",
+            "lock the",
+            "lock this",
+            "lock screen",
+            "lock pc",
+            "lock system",
+            "lock laptop",
+            "lock computer",
+        ]
+    )
     if is_question and not is_imperative:
         return None  # Let the LLM handle it naturally
     if is_question and is_imperative:
@@ -154,8 +200,8 @@ def _cmd_lock_screen(text_lower, words, user_input):
 
     # Check for a time delay: "after 10 seconds", "in 3 sec", etc.
     delay_match = re.search(
-        r'(?:after|in)\s+(?:the\s+)?(?:next\s+)?(?:like\s+)?(\d+)\s*(seconds?|secs?|minutes?|mins?|m|s)\b',
-        text_lower
+        r"(?:after|in)\s+(?:the\s+)?(?:next\s+)?(?:like\s+)?(\d+)\s*(seconds?|secs?|minutes?|mins?|m|s)\b",
+        text_lower,
     )
     delay_seconds = 0
     if delay_match:
@@ -182,7 +228,14 @@ def _cmd_lock_screen(text_lower, words, user_input):
 @command(
     name="Volume Up",
     trigger_words={"volume", "louder"},
-    keyword_phrases=["volume up", "louder", "increase volume", "turn up the volume", "raise volume", "turn it up"],
+    keyword_phrases=[
+        "volume up",
+        "louder",
+        "increase volume",
+        "turn up the volume",
+        "raise volume",
+        "turn it up",
+    ],
 )
 def _cmd_volume_up(text_lower, words, user_input):
     media_controls.volume_up()
@@ -193,7 +246,15 @@ def _cmd_volume_up(text_lower, words, user_input):
 @command(
     name="Volume Down",
     trigger_words={"volume", "quieter"},
-    keyword_phrases=["volume down", "lower volume", "decrease volume", "turn down the volume", "quieter", "reduce volume", "turn it down"],
+    keyword_phrases=[
+        "volume down",
+        "lower volume",
+        "decrease volume",
+        "turn down the volume",
+        "quieter",
+        "reduce volume",
+        "turn it down",
+    ],
 )
 def _cmd_volume_down(text_lower, words, user_input):
     media_controls.volume_down()
@@ -215,7 +276,15 @@ def _cmd_mute(text_lower, words, user_input):
 @command(
     name="Play/Pause",
     trigger_words={"play", "pause", "resume"},
-    keyword_phrases=["play music", "pause music", "play song", "pause song", "resume music", "resume song", "play pause"],
+    keyword_phrases=[
+        "play music",
+        "pause music",
+        "play song",
+        "pause song",
+        "resume music",
+        "resume song",
+        "play pause",
+    ],
 )
 def _cmd_play_pause(text_lower, words, user_input):
     media_controls.play_pause()
@@ -237,7 +306,13 @@ def _cmd_next_track(text_lower, words, user_input):
 @command(
     name="Previous Track",
     trigger_words={"previous", "prev"},
-    keyword_phrases=["previous song", "previous track", "last song", "go back song", "prev track"],
+    keyword_phrases=[
+        "previous song",
+        "previous track",
+        "last song",
+        "go back song",
+        "prev track",
+    ],
 )
 def _cmd_prev_track(text_lower, words, user_input):
     media_controls.prev_track()
@@ -259,7 +334,13 @@ def _cmd_switch_window(text_lower, words, user_input):
 @command(
     name="Close Window",
     trigger_words={"close"},
-    keyword_phrases=["close window", "close this", "close app", "alt f4", "close the window"],
+    keyword_phrases=[
+        "close window",
+        "close this",
+        "close app",
+        "alt f4",
+        "close the window",
+    ],
 )
 def _cmd_close_window(text_lower, words, user_input):
     # Self-protection: check if we'd be closing our own terminal
@@ -279,27 +360,7 @@ def _cmd_close_window(text_lower, words, user_input):
     keyword_phrases=None,
 )
 def _cmd_kill_app(text_lower, words, user_input):
-    match = re.search(r'(?:kill|close|force close|hata do)\s+(.+?)(?:\s+from|\s+background|\s+se|$)', text_lower)
-    app_name = None
-    if match:
-        app_name = match.group(1).strip()
-        # Clean up filler prefixes/suffixes if present
-        app_name = re.sub(r'^(?:(?:up|the|app|application)\s+)+', '', app_name).strip()
-        app_name = re.sub(r'\s+(?:yaar|bro|please|for me|app|application)$', '', app_name).strip()
-        if app_name in {"", "the", "app", "application", "it", "this", "window", "process"}:
-            app_name = None
-
-    if not app_name:
-        # Fallback for Hinglish suffix e.g. "<app> ko background se hata do"
-        hinglish_match = re.search(r'(.+?)(?:\s+ko)?\s+background\s+se\s+hata(?:\s+do|\s+de)?', text_lower)
-        if hinglish_match:
-            cand = hinglish_match.group(1).strip()
-            cand = re.sub(r'^(?:please|bro|yaar|oye)\s+', '', cand).strip()
-            cand = re.sub(r'^(?:(?:the|app|application)\s+)+', '', cand).strip()
-            cand = re.sub(r'\s+(?:yaar|bro|please|for me|app|application)$', '', cand).strip()
-            if cand and cand not in {"please", "bro", "yaar", "oye"}:
-                app_name = cand
-
+    app_name = _extract_kill_app_name(text_lower)
     if app_name:
         success = app_controls.force_kill_app(app_name)
         if success:
@@ -317,7 +378,10 @@ def _cmd_kill_app(text_lower, words, user_input):
 )
 def _cmd_open_app(text_lower, words, user_input):
     # Must contain "open/launch/start" as a verb prefix
-    if not any(text_lower.startswith(prefix) or f" {prefix}" in text_lower for prefix in ["open ", "launch ", "start "]):
+    if not any(
+        text_lower.startswith(prefix) or f" {prefix}" in text_lower
+        for prefix in ["open ", "launch ", "start "]
+    ):
         return None
 
     app_name = _extract_app_name(text_lower)
@@ -345,7 +409,10 @@ def _cmd_clipboard(text_lower, words, user_input):
 
     if clipboard_content:
         # If it's a URL and user also said "download", trigger the downloader
-        if clipboard_content.startswith(("http://", "https://")) and words & _DOWNLOAD_KEYWORDS:
+        if (
+            clipboard_content.startswith(("http://", "https://"))
+            and words & _DOWNLOAD_KEYWORDS
+        ):
             return _handle_download(clipboard_content, text_lower, source="clipboard")
         else:
             print(f"📋 (Reading from Clipboard: {clipboard_content[:30]}...)")
@@ -363,9 +430,9 @@ def _cmd_clipboard(text_lower, words, user_input):
 )
 def _cmd_download(text_lower, words, user_input):
     # 1. Check for a direct URL in the user's input
-    url_match = re.search(r'https?://\S+', user_input)
+    url_match = re.search(r"https?://\S+", user_input)
     if url_match:
-        url = url_match.group(0).rstrip('.,!?)"\']')
+        url = url_match.group(0).rstrip(".,!?)\"']")
         return _handle_download(url, text_lower, source="input")
 
     # 2. Fall back to clipboard URL
@@ -387,11 +454,14 @@ def _cmd_download(text_lower, words, user_input):
 
 def _extract_app_name(text_lower):
     """Extract app name from 'open X' or 'launch X' commands, stripping filler words."""
-    match = re.search(r'(?:open|launch|start|run)\s+(.+?)(?:\s+please|\s+for me|\s+bro|\s+yaar|$)', text_lower)
+    match = re.search(
+        r"(?:open|launch|start|run)\s+(.+?)(?:\s+please|\s+for me|\s+bro|\s+yaar|$)",
+        text_lower,
+    )
     if match:
         name = match.group(1).strip()
         # Strip common filler prefixes like 'up', 'the', 'app', 'application' (e.g. 'open up spotify', 'open the chrome')
-        name = re.sub(r'^(?:(?:up|the|app|application)\s+)+', '', name).strip()
+        name = re.sub(r"^(?:(?:up|the|app|application)\s+)+", "", name).strip()
         if name in {"", "up", "the", "app", "application"}:
             return None
         return name
@@ -402,38 +472,40 @@ def _extract_kill_app_name(text_lower: str) -> str | None:
     """Extract app name from kill/force-close commands (English & Hinglish)."""
     # 1. Hinglish suffix: "<app> (ko)? background se hata (do|de)?"
     hinglish_match = re.search(
-        r'(.+?)(?:\s+ko)?\s+background\s+se\s+hata(?:\s+do|\s+de)?(?:\s+yaar|\s+please|\s+bro|$)',
+        r"(.+?)(?:\s+ko)?\s+background\s+se\s+hata(?:\s+do|\s+de)?(?:\s+yaar|\s+please|\s+bro|$)",
         text_lower,
     )
     if hinglish_match:
         cand = hinglish_match.group(1).strip()
-        cand = re.sub(r'^(?:please|bro|yaar|oye)\s+', '', cand).strip()
-        cand = re.sub(r'^(?:(?:the|app|application)\s+)+', '', cand).strip()
-        cand = re.sub(r'\s+(?:app|application)$', '', cand).strip()
+        cand = re.sub(r"^(?:please|bro|yaar|oye)\s+", "", cand).strip()
+        cand = re.sub(r"^(?:(?:the|app|application)\s+)+", "", cand).strip()
+        cand = re.sub(r"\s+(?:app|application)$", "", cand).strip()
         if cand and cand not in {"please", "bro", "yaar", "oye"}:
             return cand
 
     # 2. Hinglish prefix: "background se hata (do|de)? <app>"
     hinglish_prefix_match = re.search(
-        r'background\s+se\s+hata(?:\s+do|\s+de)?\s+(.+?)(?:\s+please|\s+bro|\s+yaar|$)',
+        r"background\s+se\s+hata(?:\s+do|\s+de)?\s+(.+?)(?:\s+please|\s+bro|\s+yaar|$)",
         text_lower,
     )
     if hinglish_prefix_match:
         cand = hinglish_prefix_match.group(1).strip()
-        cand = re.sub(r'^(?:(?:the|app|application)\s+)+', '', cand).strip()
-        cand = re.sub(r'\s+(?:app|application)$', '', cand).strip()
+        cand = re.sub(r"^(?:(?:the|app|application)\s+)+", "", cand).strip()
+        cand = re.sub(r"\s+(?:app|application)$", "", cand).strip()
         if cand:
             return cand
 
-    # 3. English: "(?:force\s+close|kill)\s+<app>"
+    # 3. English: "(?:kill|close|force close|hata do)\s+<app>"
     match = re.search(
-        r'(?:force\s+close|kill)\s+(.+?)(?:\s+please|\s+for me|\s+bro|\s+yaar|$)',
+        r"(?:kill|close|force\s+close|hata\s+do)\s+(.+?)(?:\s+from|\s+background|\s+se|\s+please|\s+for me|\s+bro|\s+yaar|$)",
         text_lower,
     )
     if match:
         name = match.group(1).strip()
-        name = re.sub(r'^(?:(?:up|the|app|application)\s+)+', '', name).strip()
-        name = re.sub(r'\s+(?:app|application)$', '', name).strip()
+        name = re.sub(r"^(?:(?:up|the|app|application)\s+)+", "", name).strip()
+        name = re.sub(
+            r"\s+(?:yaar|bro|please|for me|app|application)$", "", name
+        ).strip()
         if name in {"", "the", "app", "application", "it", "this", "window", "process"}:
             return None
         return name
@@ -474,7 +546,7 @@ def process(user_input: str) -> str:
         - If no command matched: returns original user_input unchanged
     """
     text_lower = user_input.lower()
-    words = set(re.findall(r'\b\w+\b', text_lower))
+    words = set(re.findall(r"\b\w+\b", text_lower))
 
     # Fast exit: if no trigger word from ANY command appears, skip all checks
     if not words & _get_all_trigger_words():

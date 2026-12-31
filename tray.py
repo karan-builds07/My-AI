@@ -20,6 +20,7 @@ def _get_icon():
     """Load the app icon, with fallback to a generated placeholder."""
     try:
         from PIL import Image
+
         icon_path = os.path.join(os.path.dirname(__file__), "assets", "myai.ico")
         if os.path.exists(icon_path):
             return Image.open(icon_path)
@@ -58,6 +59,7 @@ def _quit(icon, item):
 
 def main():
     import importlib.util
+
     if importlib.util.find_spec("pystray") is None:
         print("pystray is not installed. Run: pip install pystray pillow")
         print("Falling back to launching text mode directly...")

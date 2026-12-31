@@ -63,7 +63,12 @@ class TestAppControls(unittest.TestCase):
 
     @patch("app_controls.get_active_window_title")
     def test_close_window_protected(self, mock_title):
-        for title in ["Antigravity - project", "Python 3.10", "Gojo Assistant", "Windows PowerShell"]:
+        for title in [
+            "Antigravity - project",
+            "Python 3.10",
+            "Gojo Assistant",
+            "Windows PowerShell",
+        ]:
             mock_title.return_value = title
             self.assertFalse(app_controls.close_window())
 
@@ -98,8 +103,10 @@ class TestAppControls(unittest.TestCase):
         self.assertTrue(success)
         mock_search.assert_called_once_with("customcalc")
         mock_popen.assert_called_once_with(
-            "explorer shell:AppsFolder\\Microsoft.WindowsCalculator_8wekyb3d8bbwe!App",
-            shell=True,
+            [
+                "explorer.exe",
+                "shell:AppsFolder\\Microsoft.WindowsCalculator_8wekyb3d8bbwe!App",
+            ],
         )
 
 

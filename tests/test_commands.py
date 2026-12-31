@@ -64,7 +64,9 @@ class TestCommands(unittest.TestCase):
     def test_download_direct_url(self, mock_download):
         mock_download.return_value = "FINISHED"
         result = commands.process("download https://youtube.com/watch?v=xyz123")
-        mock_download.assert_called_once_with("https://youtube.com/watch?v=xyz123", audio_only=False)
+        mock_download.assert_called_once_with(
+            "https://youtube.com/watch?v=xyz123", audio_only=False
+        )
         self.assertIn("media download finished successfully", result)
 
     @patch("downloader.download")
@@ -73,14 +75,20 @@ class TestCommands(unittest.TestCase):
         mock_paste.return_value = "https://youtube.com/watch?v=clip123"
         mock_download.return_value = "STARTED_BG"
         result = commands.process("download this song")
-        mock_download.assert_called_once_with("https://youtube.com/watch?v=clip123", audio_only=True)
+        mock_download.assert_called_once_with(
+            "https://youtube.com/watch?v=clip123", audio_only=True
+        )
         self.assertIn("kicked off the download in the background", result)
 
     def test_extract_app_name_fillers(self):
         self.assertEqual(commands._extract_app_name("open the chrome"), "chrome")
         self.assertEqual(commands._extract_app_name("open up spotify"), "spotify")
-        self.assertEqual(commands._extract_app_name("launch the app discord"), "discord")
-        self.assertEqual(commands._extract_app_name("open up the spotify please"), "spotify")
+        self.assertEqual(
+            commands._extract_app_name("launch the app discord"), "discord"
+        )
+        self.assertEqual(
+            commands._extract_app_name("open up the spotify please"), "spotify"
+        )
         self.assertEqual(commands._extract_app_name("open chrome"), "chrome")
         self.assertIsNone(commands._extract_app_name("open up"))
         self.assertIsNone(commands._extract_app_name("open the"))
@@ -102,7 +110,9 @@ class TestCommands(unittest.TestCase):
     def test_clipboard_with_content(self, mock_paste):
         mock_paste.return_value = "Hello World"
         result = commands.process("check my clipboard")
-        self.assertIn("[Here is the text I just copied to my clipboard: Hello World]", result)
+        self.assertIn(
+            "[Here is the text I just copied to my clipboard: Hello World]", result
+        )
 
     @patch("app_controls.force_kill_app")
     def test_kill_app_english(self, mock_kill):

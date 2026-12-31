@@ -83,9 +83,16 @@ if __name__ == "__main__":
 
                     # Voice kill-switches — natural phrases
                     lower_input = text.lower()
-                    exit_phrases = ['shut down', 'exit', 'quit', 'goodbye', 'bye', 'stop listening']
+                    exit_phrases = [
+                        "shut down",
+                        "exit",
+                        "quit",
+                        "goodbye",
+                        "bye",
+                        "stop listening",
+                    ]
                     if ASSISTANT_NAME:
-                        exit_phrases.append(f'{ASSISTANT_NAME.lower()} quit')
+                        exit_phrases.append(f"{ASSISTANT_NAME.lower()} quit")
                     if any(phrase in lower_input for phrase in exit_phrases):
                         print("Hanging up...")
                         break
@@ -104,12 +111,22 @@ if __name__ == "__main__":
                             break
                         except Exception as _net_err:  # noqa: BLE001
                             if _attempt < 2:
-                                log.warning("Response attempt %d failed: %s", _attempt + 1, _net_err)
-                                print(f"\n⚠️  Connection hiccup, retrying ({_attempt + 1}/3)...")
+                                log.warning(
+                                    "Response attempt %d failed: %s",
+                                    _attempt + 1,
+                                    _net_err,
+                                )
+                                print(
+                                    f"\n⚠️  Connection hiccup, retrying ({_attempt + 1}/3)..."
+                                )
                                 time.sleep(1.5)
                             else:
-                                log.error("All 3 response attempts failed: %s", _net_err)
-                                print("\n❌ Could not reach AI server. Check your internet and speak again.")
+                                log.error(
+                                    "All 3 response attempts failed: %s", _net_err
+                                )
+                                print(
+                                    "\n❌ Could not reach AI server. Check your internet and speak again."
+                                )
 
                     # Drain mic buffer — prevents assistant from hearing its own voice
                     # and triggering on room reverberations from the speaker.

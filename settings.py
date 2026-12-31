@@ -22,21 +22,23 @@ from typing import Any
 log = logging.getLogger(__name__)
 
 _APP_NAME = "Antigravity"
-_SETTINGS_DIR = os.path.join(os.environ.get("APPDATA", os.path.expanduser("~")), _APP_NAME)
+_SETTINGS_DIR = os.path.join(
+    os.environ.get("APPDATA", os.path.expanduser("~")), _APP_NAME
+)
 _SETTINGS_PATH = os.path.join(_SETTINGS_DIR, "settings.json")
 
 # Default settings — shipped with the app, overridden by user's stored settings
 _DEFAULTS: dict[str, Any] = {
-    "user_name": "Karan",
+    "user_name": "User",
     "assistant_name": "",
     "voice_en": "en-IN-PrabhatNeural",
     "voice_hi": "hi-IN-MadhurNeural",
-    "primary_model": "openai/gpt-oss-120b",
+    "primary_model": "llama-3.3-70b-versatile",
     "fallback_model": "llama-3.1-8b-instant",
     "whisper_model": "whisper-large-v3-turbo",
     "rvc_model_name": "",
     "theme": "dark",
-    "version": "1.1.0",
+    "version": "1.2.0",
 }
 
 _cache: dict[str, Any] | None = None

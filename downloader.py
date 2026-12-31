@@ -22,13 +22,15 @@ _MAX_FILESIZE = 2 * 1024 * 1024 * 1024
 
 # Domains allowed for downloads — blocks prompt-injection attacks targeting arbitrary URLs
 _ALLOWED_DOMAINS = {
-    "youtube.com", "youtu.be",
+    "youtube.com",
+    "youtu.be",
     "soundcloud.com",
     "vimeo.com",
     "twitch.tv",
     "dailymotion.com",
     "reddit.com",
-    "twitter.com", "x.com",
+    "twitter.com",
+    "x.com",
     "instagram.com",
 }
 
@@ -37,19 +39,25 @@ def _is_safe_url(url: str) -> bool:
     """Check if URL belongs to an allowed trusted media domain."""
     try:
         from urllib.parse import urlparse
-        host = urlparse(url).netloc.lower().removeprefix("www.").split(":")[0]
+
+        parsed = urlparse(url)
+        if parsed.scheme.lower() not in ("http", "https"):
+            return False
+        host = (parsed.hostname or "").lower().removeprefix("www.")
+        if not host:
+            return False
         return any(host == d or host.endswith("." + d) for d in _ALLOWED_DOMAINS)
-    except Exception:  # noqa: BLE001
+    except (ValueError, AttributeError):
         return False
 
 
 def _progress_hook(d):
     """Called by yt-dlp during download to show progress."""
-    if d['status'] == 'downloading':
-        percent = d.get('_percent_str', '?%')
-        speed = d.get('_speed_str', '?')
+    if d["status"] == "downloading":
+        percent = d.get("_percent_str", "?%")
+        speed = d.get("_speed_str", "?")
         print(f"\r   📥 {percent} at {speed}", end="", flush=True)
-    elif d['status'] == 'finished':
+    elif d["status"] == "finished":
         print("\n   ✅ Download finished, processing...")
 
 
@@ -61,29 +69,35 @@ def _do_download(url, audio_only=False):
     os.makedirs(DOWNLOADS_DIR, exist_ok=True)
 
     ydl_opts: dict[str, Any] = {
-        'outtmpl': os.path.join(DOWNLOADS_DIR, '%(title)s.%(ext)s'),
-        'quiet': True,
-        'no_warnings': True,
-        'noplaylist': True,         # Never download entire playlists
-        'max_filesize': _MAX_FILESIZE,
-        'progress_hooks': [_progress_hook],
+        "outtmpl": os.path.join(DOWNLOADS_DIR, "%(title)s.%(ext)s"),
+        "quiet": True,
+        "no_warnings": True,
+        "noplaylist": True,  # Never download entire playlists
+        "max_filesize": _MAX_FILESIZE,
+        "progress_hooks": [_progress_hook],
     }
 
     if audio_only:
-        ydl_opts.update({
-            'format': 'bestaudio/best',
-            'postprocessors': [{
-                'key': 'FFmpegExtractAudio',
-                'preferredcodec': 'mp3',
-                'preferredquality': '192',
-            }],
-        })
+        ydl_opts.update(
+            {
+                "format": "bestaudio/best",
+                "postprocessors": [
+                    {
+                        "key": "FFmpegExtractAudio",
+                        "preferredcodec": "mp3",
+                        "preferredquality": "192",
+                    }
+                ],
+            }
+        )
     else:
-        ydl_opts.update({
-            # Force MP4 container with H.264 codec for maximum compatibility
-            'format': 'bestvideo[ext=mp4][vcodec^=avc1]+bestaudio[ext=m4a]/best[ext=mp4][vcodec^=avc1]/best',
-            'merge_output_format': 'mp4',
-        })
+        ydl_opts.update(
+            {
+                # Force MP4 container with H.264 codec for maximum compatibility
+                "format": "bestvideo[ext=mp4][vcodec^=avc1]+bestaudio[ext=m4a]/best[ext=mp4][vcodec^=avc1]/best",
+                "merge_output_format": "mp4",
+            }
+        )
 
     try:
         print(f"📥 Downloading from: {url}")
@@ -100,7 +114,7 @@ def _do_download(url, audio_only=False):
 
 # Track active downloads and their results
 _active_downloads = set()
-_download_results = {}   # url -> bool (True=success, False=failure)
+_download_results = {}  # url -> bool (True=success, False=failure)
 _download_lock = threading.Lock()
 
 

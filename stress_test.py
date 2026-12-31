@@ -12,7 +12,8 @@ import sys
 import time
 
 import brain
-from config import ASSISTANT_LABEL, groq_client
+import config
+from config import ASSISTANT_LABEL
 
 # ─────────────────────────────────────────────────────────────
 # Configuration
@@ -50,6 +51,7 @@ except (AttributeError, io.UnsupportedOperation):
 # Generate Question
 # ─────────────────────────────────────────────────────────────
 
+
 def generate_random_question(category):
     prompt = f"""
 You are an AI QA tester.
@@ -67,15 +69,14 @@ Requirements:
 - Do not add numbering.
 """
 
+    if config.groq_client is None:
+        print("⚠ Groq client not initialized — cannot generate question.")
+        return f"Give me a difficult stress-test question related to {category}."
+
     try:
-        response = groq_client.chat.completions.create(
+        response = config.groq_client.chat.completions.create(
             model="llama-3.1-8b-instant",
-            messages=[
-                {
-                    "role": "user",
-                    "content": prompt
-                }
-            ],
+            messages=[{"role": "user", "content": prompt}],
             max_tokens=200,
             temperature=0.9,
         )
@@ -92,9 +93,11 @@ Requirements:
         print(f"⚠ Question generation failed: {e}")
         return f"Give me a difficult stress-test question related to {category}."
 
+
 # ─────────────────────────────────────────────────────────────
 # Run Assistant
 # ─────────────────────────────────────────────────────────────
+
 
 def run_assistant(question):
     """
@@ -106,9 +109,11 @@ def run_assistant(question):
     elapsed = time.perf_counter() - start_time
     return response, elapsed
 
+
 # ─────────────────────────────────────────────────────────────
 # Save Results
 # ─────────────────────────────────────────────────────────────
+
 
 def save_results(results, summary):
     """Save full test results to a JSON file with timestamp."""
@@ -127,9 +132,11 @@ def save_results(results, summary):
     except OSError as e:
         print(f"\n❌ Could not save results: {e}")
 
+
 # ─────────────────────────────────────────────────────────────
 # Main Stress Test
 # ─────────────────────────────────────────────────────────────
+
 
 def main():
     results = []
@@ -140,7 +147,9 @@ def main():
     # Backup real conversation history so stress tests never erase user memory
     with brain._history_lock:
         saved_history = [dict(m) for m in brain.conversation_history]
-        brain.conversation_history = [{"role": "system", "content": brain.system_prompt}]
+        brain.conversation_history = [
+            {"role": "system", "content": brain.system_prompt}
+        ]
 
     print("=" * 70)
     print(f"   MY AI - DYNAMIC RANDOM STRESS TEST ({TOTAL_QUESTIONS} QUESTIONS)")
@@ -164,14 +173,16 @@ def main():
             response, elapsed = run_assistant(question)
             successful += 1
 
-            results.append({
-                "test": count,
-                "category": current_category,
-                "question": question,
-                "response": response,
-                "time": round(elapsed, 3),
-                "status": "SUCCESS",
-            })
+            results.append(
+                {
+                    "test": count,
+                    "category": current_category,
+                    "question": question,
+                    "response": response,
+                    "time": round(elapsed, 3),
+                    "status": "SUCCESS",
+                }
+            )
 
             print(f"   ⏱️ Response time: {elapsed:.2f}s")
 
@@ -179,15 +190,17 @@ def main():
             print(f"\n❌ CRASHED: {type(e).__name__}: {e}")
             crashes += 1
 
-            results.append({
-                "test": count,
-                "category": current_category,
-                "question": question,
-                "response": "",
-                "time": 0,
-                "status": "FAILED",
-                "error": str(e),
-            })
+            results.append(
+                {
+                    "test": count,
+                    "category": current_category,
+                    "question": question,
+                    "response": "",
+                    "time": 0,
+                    "status": "FAILED",
+                    "error": str(e),
+                }
+            )
 
         # API breathing room
         if count < TOTAL_QUESTIONS:
@@ -198,11 +211,7 @@ def main():
     # ─────────────────────────────────────────────────────────
 
     total_time = time.perf_counter() - total_start
-    successful_times = [
-        float(r["time"])
-        for r in results
-        if r["status"] == "SUCCESS"
-    ]
+    successful_times = [float(r["time"]) for r in results if r["status"] == "SUCCESS"]
 
     print("\n\n" + "=" * 70)
     print("            STRESS TEST COMPLETE")
@@ -266,6 +275,7 @@ def main():
 
     # Save full results to file
     save_results(results, summary)
+
 
 # ─────────────────────────────────────────────────────────────
 # Entry point

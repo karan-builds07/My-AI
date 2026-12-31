@@ -42,6 +42,7 @@ _IS_WINDOWS = sys.platform == "win32"
 # DPAPI wrappers (Windows only)
 # ---------------------------------------------------------------------------
 if _IS_WINDOWS:
+
     class _DATA_BLOB(ctypes.Structure):
         _fields_ = [
             ("cbData", ctypes.wintypes.DWORD),
@@ -53,9 +54,10 @@ if _IS_WINDOWS:
 
     def _dpapi_protect(plaintext: bytes) -> bytes:
         """Encrypt bytes with DPAPI (user-scoped)."""
+        buf = ctypes.create_string_buffer(plaintext, len(plaintext))
         blob_in = _DATA_BLOB(
             len(plaintext),
-            ctypes.cast(ctypes.c_char_p(plaintext), ctypes.POINTER(ctypes.c_char)),
+            ctypes.cast(buf, ctypes.POINTER(ctypes.c_char)),
         )
         blob_out = _DATA_BLOB()
         ok = _crypt32.CryptProtectData(
@@ -64,7 +66,7 @@ if _IS_WINDOWS:
             None,  # optional entropy
             None,  # reserved
             None,  # prompt struct
-            0,     # flags
+            0,  # flags
             ctypes.byref(blob_out),
         )
         if not ok:
@@ -75,9 +77,10 @@ if _IS_WINDOWS:
 
     def _dpapi_unprotect(ciphertext: bytes) -> bytes:
         """Decrypt bytes with DPAPI (user-scoped)."""
+        buf = ctypes.create_string_buffer(ciphertext, len(ciphertext))
         blob_in = _DATA_BLOB(
             len(ciphertext),
-            ctypes.cast(ctypes.c_char_p(ciphertext), ctypes.POINTER(ctypes.c_char)),
+            ctypes.cast(buf, ctypes.POINTER(ctypes.c_char)),
         )
         blob_out = _DATA_BLOB()
         ok = _crypt32.CryptUnprotectData(
@@ -86,7 +89,7 @@ if _IS_WINDOWS:
             None,  # optional entropy
             None,  # reserved
             None,  # prompt struct
-            0,     # flags
+            0,  # flags
             ctypes.byref(blob_out),
         )
         if not ok:
@@ -123,10 +126,12 @@ def save_api_key(key: str) -> None:
     os.makedirs(_CRED_DIR, exist_ok=True)
     payload = key.encode("utf-8")
     encrypted = _dpapi_protect(payload)
-    with open(_CRED_PATH, "wb") as fh:
+    tmp_path = f"{_CRED_PATH}.tmp"
+    with open(tmp_path, "wb") as fh:
         fh.write(_MAGIC)
         fh.write(struct.pack("<I", len(encrypted)))
         fh.write(encrypted)
+    os.replace(tmp_path, _CRED_PATH)
 
 
 def load_api_key() -> "str | None":
@@ -142,8 +147,13 @@ def load_api_key() -> "str | None":
             magic = fh.read(4)
             if magic != _MAGIC:
                 return None  # Incompatible or corrupt blob
-            length = struct.unpack("<I", fh.read(4))[0]
+            length_bytes = fh.read(4)
+            if len(length_bytes) != 4:
+                return None
+            length = struct.unpack("<I", length_bytes)[0]
             encrypted = fh.read(length)
+            if len(encrypted) != length:
+                return None
         plaintext = _dpapi_unprotect(encrypted)
         return plaintext.decode("utf-8").strip()
     except Exception:  # noqa: BLE001
@@ -195,7 +205,9 @@ def prompt_for_api_key() -> str:
             print("  Warning: Key cannot be empty. Please try again.")
             continue
         if not key.startswith("gsk_"):
-            print("  Warning: Groq API keys start with 'gsk_'. This doesn't look right.")
+            print(
+                "  Warning: Groq API keys start with 'gsk_'. This doesn't look right."
+            )
             print("    Double-check the key and try again (or press Ctrl+C to cancel).")
             continue
         if len(key) < 50:

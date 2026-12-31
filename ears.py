@@ -11,7 +11,8 @@ import time
 
 import speech_recognition as sr
 
-from config import ASSISTANT_NAME, WHISPER_MODEL, groq_client
+import config
+from config import ASSISTANT_NAME, WHISPER_MODEL
 from logger import log
 
 try:
@@ -42,7 +43,10 @@ def calibrate(source, duration=2.0):
     # Enforce a minimum floor, but trust calibration if it's higher
     if recognizer.energy_threshold < _MIN_ENERGY_THRESHOLD:
         recognizer.energy_threshold = _MIN_ENERGY_THRESHOLD
-        log.info("Energy threshold floored to %d (calibrated value was too low)", _MIN_ENERGY_THRESHOLD)
+        log.info(
+            "Energy threshold floored to %d (calibrated value was too low)",
+            _MIN_ENERGY_THRESHOLD,
+        )
     else:
         log.info("Energy threshold calibrated to %.0f", recognizer.energy_threshold)
 
@@ -64,13 +68,19 @@ def listen(source, timeout=None, phrase_time_limit=15):
         Transcribed text string, or None if nothing was heard.
     """
     try:
-        audio = recognizer.listen(source, timeout=timeout, phrase_time_limit=phrase_time_limit)
+        audio = recognizer.listen(
+            source, timeout=timeout, phrase_time_limit=phrase_time_limit
+        )
 
         print("⚡ Transcribing...")
         start_time = time.time()
 
+        if config.groq_client is None:
+            log.warning("Groq client not initialized; cannot transcribe audio")
+            return None
+
         wav_bytes = audio.get_wav_data()
-        transcription = groq_client.audio.transcriptions.create(
+        transcription = config.groq_client.audio.transcriptions.create(
             file=("input.wav", wav_bytes),
             model=WHISPER_MODEL,
             prompt=f"{ASSISTANT_NAME}, clipboard, btw, code, download",

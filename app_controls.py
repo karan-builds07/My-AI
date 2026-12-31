@@ -32,9 +32,9 @@ except (AttributeError, io.UnsupportedOperation):
 user32 = ctypes.windll.user32
 
 # Windows Virtual Key Codes
-VK_MENU = 0x12    # Alt key
-VK_TAB = 0x09     # Tab key
-VK_F4 = 0x73      # F4 key
+VK_MENU = 0x12  # Alt key
+VK_TAB = 0x09  # Tab key
+VK_F4 = 0x73  # F4 key
 
 KEYEVENTF_KEYUP = 0x0002
 
@@ -43,13 +43,13 @@ def switch_window():
     """Simulate Alt+Tab to switch to the next window."""
     try:
         print("🔄 Switching window (Alt+Tab)...")
-        user32.keybd_event(VK_MENU, 0, 0, 0)                   # Alt down
+        user32.keybd_event(VK_MENU, 0, 0, 0)  # Alt down
         time.sleep(0.05)
-        user32.keybd_event(VK_TAB, 0, 0, 0)                    # Tab down
+        user32.keybd_event(VK_TAB, 0, 0, 0)  # Tab down
         time.sleep(0.05)
-        user32.keybd_event(VK_TAB, 0, KEYEVENTF_KEYUP, 0)      # Tab up
+        user32.keybd_event(VK_TAB, 0, KEYEVENTF_KEYUP, 0)  # Tab up
         time.sleep(0.15)
-        user32.keybd_event(VK_MENU, 0, KEYEVENTF_KEYUP, 0)     # Alt up
+        user32.keybd_event(VK_MENU, 0, KEYEVENTF_KEYUP, 0)  # Alt up
         return True
     except Exception as e:  # noqa: BLE001
         log.error("Window switch error: %s", e)
@@ -86,7 +86,18 @@ def is_own_terminal_active():
 
         # Also check by window title — terminal windows may spawn child processes
         title = get_active_window_title().lower()
-        terminal_indicators = ["antigravity", "python", "gojo", "assistant", "my ai", "live_call", "main.py", "cmd.exe", "powershell", "windows terminal"]
+        terminal_indicators = [
+            "antigravity",
+            "python",
+            "gojo",
+            "assistant",
+            "my ai",
+            "live_call",
+            "main.py",
+            "cmd.exe",
+            "powershell",
+            "windows terminal",
+        ]
         if ASSISTANT_NAME:
             terminal_indicators.append(ASSISTANT_NAME.lower())
         if any(indicator in title for indicator in terminal_indicators):
@@ -101,7 +112,14 @@ def close_window() -> bool:
     try:
         title = get_active_window_title()
         title_lower = title.lower()
-        protected = ["antigravity", "python", "gojo", "powershell", "assistant", "my ai"]
+        protected = [
+            "antigravity",
+            "python",
+            "gojo",
+            "powershell",
+            "assistant",
+            "my ai",
+        ]
         if ASSISTANT_NAME:
             protected.append(ASSISTANT_NAME.lower())
         if any(p in title_lower for p in protected):
@@ -110,13 +128,13 @@ def close_window() -> bool:
             return False
 
         print("❎ Closing active window (Alt+F4)...")
-        user32.keybd_event(VK_MENU, 0, 0, 0)                   # Alt down
+        user32.keybd_event(VK_MENU, 0, 0, 0)  # Alt down
         time.sleep(0.05)
-        user32.keybd_event(VK_F4, 0, 0, 0)                     # F4 down
+        user32.keybd_event(VK_F4, 0, 0, 0)  # F4 down
         time.sleep(0.05)
-        user32.keybd_event(VK_F4, 0, KEYEVENTF_KEYUP, 0)       # F4 up
+        user32.keybd_event(VK_F4, 0, KEYEVENTF_KEYUP, 0)  # F4 up
         time.sleep(0.05)
-        user32.keybd_event(VK_MENU, 0, KEYEVENTF_KEYUP, 0)     # Alt up
+        user32.keybd_event(VK_MENU, 0, KEYEVENTF_KEYUP, 0)  # Alt up
         return True
     except Exception as e:  # noqa: BLE001
         log.error("Close window error: %s", e)
@@ -161,7 +179,12 @@ def force_kill_app(app_name: str) -> bool:
         if res.returncode == 0:
             log.info("Force killed app: %s.exe", target)
             return True
-        log.warning("taskkill for %s.exe returned %d: %s", target, res.returncode, res.stderr.strip())
+        log.warning(
+            "taskkill for %s.exe returned %d: %s",
+            target,
+            res.returncode,
+            res.stderr.strip(),
+        )
         return False
     except Exception as e:  # noqa: BLE001
         log.error("Failed to force kill %s: %s", target, e)
@@ -176,44 +199,44 @@ def force_kill_app(app_name: str) -> bool:
 # Entries with commands ending in ':' are protocol URIs (launched via os.startfile)
 _APP_MAP = {
     # --- Dev Tools ---
-    "code":                ("code", "VS Code"),
-    "vscode":              ("code", "VS Code"),
-    "vs code":             ("code", "VS Code"),
-    "visual studio code":  ("code", "VS Code"),
-    "terminal":            ("wt", "Windows Terminal"),
-    "windows terminal":    ("wt", "Windows Terminal"),
-    "cmd":                 ("cmd", "Command Prompt"),
-    "command prompt":      ("cmd", "Command Prompt"),
-    "powershell":          ("powershell", "PowerShell"),
-    "notepad":             ("notepad", "Notepad"),
+    "code": ("code", "VS Code"),
+    "vscode": ("code", "VS Code"),
+    "vs code": ("code", "VS Code"),
+    "visual studio code": ("code", "VS Code"),
+    "terminal": ("wt", "Windows Terminal"),
+    "windows terminal": ("wt", "Windows Terminal"),
+    "cmd": ("cmd", "Command Prompt"),
+    "command prompt": ("cmd", "Command Prompt"),
+    "powershell": ("powershell", "PowerShell"),
+    "notepad": ("notepad", "Notepad"),
     # --- Browsers ---
-    "chrome":              ("chrome", "Google Chrome"),
-    "google chrome":       ("chrome", "Google Chrome"),
-    "browser":             ("chrome", "Google Chrome"),
-    "browse":              ("chrome", "Google Chrome"),
-    "edge":                ("msedge", "Microsoft Edge"),
-    "microsoft edge":      ("msedge", "Microsoft Edge"),
+    "chrome": ("chrome", "Google Chrome"),
+    "google chrome": ("chrome", "Google Chrome"),
+    "browser": ("chrome", "Google Chrome"),
+    "browse": ("chrome", "Google Chrome"),
+    "edge": ("msedge", "Microsoft Edge"),
+    "microsoft edge": ("msedge", "Microsoft Edge"),
     # --- File System ---
-    "explorer":            ("explorer", "File Explorer"),
-    "file explorer":       ("explorer", "File Explorer"),
-    "files":               ("explorer", "File Explorer"),
+    "explorer": ("explorer", "File Explorer"),
+    "file explorer": ("explorer", "File Explorer"),
+    "files": ("explorer", "File Explorer"),
     # --- Utilities ---
-    "calculator":          ("calc", "Calculator"),
-    "calc":                ("calc", "Calculator"),
-    "task manager":        ("taskmgr", "Task Manager"),
-    "snipping tool":       ("snippingtool", "Snipping Tool"),
-    "snip":                ("snippingtool", "Snipping Tool"),
-    "paint":               ("mspaint", "Paint"),
+    "calculator": ("calc", "Calculator"),
+    "calc": ("calc", "Calculator"),
+    "task manager": ("taskmgr", "Task Manager"),
+    "snipping tool": ("snippingtool", "Snipping Tool"),
+    "snip": ("snippingtool", "Snipping Tool"),
+    "paint": ("mspaint", "Paint"),
     # --- Windows Settings (protocol URI) ---
-    "settings":            ("ms-settings:", "Windows Settings"),
-    "windows settings":    ("ms-settings:", "Windows Settings"),
+    "settings": ("ms-settings:", "Windows Settings"),
+    "windows settings": ("ms-settings:", "Windows Settings"),
     # --- Store / UWP Apps (protocol URIs) ---
-    "whatsapp":            ("whatsapp:", "WhatsApp"),
-    "telegram":            ("tg:", "Telegram"),
-    "discord":             ("discord:", "Discord"),
+    "whatsapp": ("whatsapp:", "WhatsApp"),
+    "telegram": ("tg:", "Telegram"),
+    "discord": ("discord:", "Discord"),
     # --- Media ---
-    "spotify":             ("spotify:", "Spotify"),
-    "vlc":                 ("vlc", "VLC Media Player"),
+    "spotify": ("spotify:", "Spotify"),
+    "vlc": ("vlc", "VLC Media Player"),
 }
 
 
@@ -325,10 +348,10 @@ def _launch(cmd, display_name):
 def _search_start_apps(app_name: str) -> str | None:
     """Dynamically search Windows Start menu apps via PowerShell Get-StartApps."""
     try:
-        safe_name = re.sub(r'[^a-zA-Z0-9\s._-]', '', app_name)
+        safe_name = re.sub(r"[^a-zA-Z0-9\s._-]", "", app_name)
         if not safe_name:
             return None
-        ps_cmd = f'Get-StartApps | Where-Object {{ $_.Name -match "{safe_name}" }} | Select-Object -First 1 AppID | ConvertTo-Json'
+        ps_cmd = f'Get-StartApps | Where-Object {{ $_.Name -like "*{safe_name}*" }} | Select-Object -First 1 AppID | ConvertTo-Json'
         flags = getattr(subprocess, "CREATE_NO_WINDOW", 0x08000000)
         res = subprocess.run(
             ["powershell", "-NoProfile", "-Command", ps_cmd],
@@ -367,7 +390,7 @@ def open_app(app_name):
         return _launch(cmd, display_name)
 
     # 2. Fallback — validate name, then check if it can be resolved before launching
-    if not re.match(r'^[\w\s.\-]+$', app_name):
+    if not re.match(r"^[\w\s.\-]+$", app_name):
         log.warning("Invalid app name rejected: '%s'", app_name)
         return False, app_name
 
@@ -378,11 +401,18 @@ def open_app(app_name):
         if appid:
             try:
                 print(f"🚀 Launching via StartApps: {app_name} ({appid})...")
-                subprocess.Popen(f'explorer shell:AppsFolder\\{appid}', shell=True)
-                log.info("Launched app via Get-StartApps: %s (AppID: %s)", app_name, appid)
+                subprocess.Popen(["explorer.exe", f"shell:AppsFolder\\{appid}"])
+                log.info(
+                    "Launched app via Get-StartApps: %s (AppID: %s)", app_name, appid
+                )
                 return True, app_name
             except Exception as e:  # noqa: BLE001
-                log.error("Failed to launch StartApp '%s' with AppID '%s': %s", app_name, appid, e)
+                log.error(
+                    "Failed to launch StartApp '%s' with AppID '%s': %s",
+                    app_name,
+                    appid,
+                    e,
+                )
                 return False, app_name
 
         print(f"❌ '{app_name}' not found on this system.")

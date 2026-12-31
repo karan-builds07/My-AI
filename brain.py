@@ -25,6 +25,7 @@ import requests
 # pyrefly: ignore [missing-import, untyped-import]
 import winsdk.windows.devices.geolocation as wdg
 
+import config
 from config import (
     ASSISTANT_LABEL,
     ASSISTANT_LORE,
@@ -34,7 +35,6 @@ from config import (
     PRIMARY_MODEL,
     USER_AGENT_STRING,
     USER_NAME,
-    groq_client,
 )
 from logger import log
 from tools import TOOL_DEFINITIONS, execute_tool
@@ -66,7 +66,11 @@ def _build_system_prompt(
         assistant_lore = ASSISTANT_LORE
 
     if assistant_name:
-        title_str = assistant_title if assistant_title else f"your personal AI desktop companion, {assistant_name}"
+        title_str = (
+            assistant_title
+            if assistant_title
+            else f"your personal AI desktop companion, {assistant_name}"
+        )
         identity_block = (
             f"You are {title_str}.\n"
             f"This is not a roleplay. You ARE {assistant_name}. You reside within {user_name}'s system.\n"
@@ -220,7 +224,11 @@ You are initialized. Answer first. Be brief by default."""
 
 system_prompt = _build_system_prompt()
 
-_fallback_title = ASSISTANT_TITLE or (f"your desktop AI assistant, {ASSISTANT_NAME}" if ASSISTANT_NAME else "your embodied desktop AI assistant, My AI")
+_fallback_title = ASSISTANT_TITLE or (
+    f"your desktop AI assistant, {ASSISTANT_NAME}"
+    if ASSISTANT_NAME
+    else "your embodied desktop AI assistant, My AI"
+)
 _FALLBACK_SYSTEM_PROMPT = f"""CRITICAL RULE: NEVER output your internal reasoning, thoughts, or metadata. Speak ONLY the final conversational response directly to the user. Do not explain what the user wants.
 
 You are {_fallback_title}, running as a local AI assistant on {USER_NAME}'s PC.
@@ -255,12 +263,18 @@ def _load_history():
                     # Filter out any malformed or empty items
                     cleaned = [data[0]]
                     for msg in data[1:]:
-                        if isinstance(msg, dict) and msg.get("role") in ("user", "assistant") and msg.get("content"):
+                        if (
+                            isinstance(msg, dict)
+                            and msg.get("role") in ("user", "assistant")
+                            and msg.get("content")
+                        ):
                             cleaned.append(msg)
                     # Avoid leading assistant message after system
                     if len(cleaned) > 1 and cleaned[1].get("role") == "assistant":
                         cleaned.pop(1)
-                    log.info("Loaded %d messages from conversation history", len(cleaned) - 1)
+                    log.info(
+                        "Loaded %d messages from conversation history", len(cleaned) - 1
+                    )
                     return cleaned
     except (json.JSONDecodeError, OSError) as e:
         log.warning("Could not load conversation history: %s", e)
@@ -309,10 +323,15 @@ def _reverse_geocode(lat, lon):
             "https://nominatim.openstreetmap.org/reverse",
             params={"lat": lat, "lon": lon, "format": "json", "zoom": 10},
             headers={"User-Agent": USER_AGENT_STRING},
-            timeout=3
+            timeout=3,
         ).json()
         addr = resp.get("address", {})
-        city = addr.get("city") or addr.get("town") or addr.get("village") or addr.get("county", "")
+        city = (
+            addr.get("city")
+            or addr.get("town")
+            or addr.get("village")
+            or addr.get("county", "")
+        )
         state = addr.get("state", "")
         country = addr.get("country", "")
         parts = [p for p in [city, state, country] if p]
@@ -346,7 +365,7 @@ def _fetch_location_blocking():
             resp = requests.get(
                 "https://ipapi.co/json/",
                 headers={"User-Agent": USER_AGENT_STRING},
-                timeout=3
+                timeout=3,
             ).json()
             city = resp.get("city", "")
             region = resp.get("region", "")
@@ -379,13 +398,19 @@ def _background_refresh():
         return
     try:
         now = time.time()
-        if not _weather_cache["data"] or (now - _weather_cache["timestamp"]) >= _WEATHER_CACHE_TTL:
+        if (
+            not _weather_cache["data"]
+            or (now - _weather_cache["timestamp"]) >= _WEATHER_CACHE_TTL
+        ):
             weather = _fetch_weather_blocking()
             _weather_cache["data"] = weather
             _weather_cache["timestamp"] = time.time()
             log.debug("Weather cache refreshed: %s", weather)
 
-        if not _location_cache["data"] or (now - _location_cache["timestamp"]) >= _LOCATION_CACHE_TTL:
+        if (
+            not _location_cache["data"]
+            or (now - _location_cache["timestamp"]) >= _LOCATION_CACHE_TTL
+        ):
             loc = _fetch_location_blocking()
             _location_cache["data"] = loc
             _location_cache["timestamp"] = time.time()
@@ -409,8 +434,14 @@ def get_world_data():
     weather_data = _weather_cache["data"] or "Unknown"
     location_data = _location_cache["data"] or "Unknown"
 
-    weather_stale = not _weather_cache["data"] or (now - _weather_cache["timestamp"]) >= _WEATHER_CACHE_TTL
-    location_stale = not _location_cache["data"] or (now - _location_cache["timestamp"]) >= _LOCATION_CACHE_TTL
+    weather_stale = (
+        not _weather_cache["data"]
+        or (now - _weather_cache["timestamp"]) >= _WEATHER_CACHE_TTL
+    )
+    location_stale = (
+        not _location_cache["data"]
+        or (now - _location_cache["timestamp"]) >= _LOCATION_CACHE_TTL
+    )
     if weather_stale or location_stale:
         threading.Thread(target=_background_refresh, daemon=True).start()
 
@@ -451,23 +482,23 @@ def clear_history():
 # RESPONSE SANITIZER — strips leaked AI keywords & CJK chars
 # =============================================================
 _AI_KEYWORDS = re.compile(
-    r'\b(LLaMA|GPT|OpenAI|Meta AI|Meta Platforms|Anthropic|Claude|'
-    r'language model|large language|transformer.based|fine.tuned|'
-    r'training data|neural network|machine learning model|'
-    r'I was created by|I was made by|I was developed by|'
-    r'I am an AI|I am a chatbot|I am a language model)\b',
-    re.IGNORECASE
+    r"\b(LLaMA|GPT|OpenAI|Meta AI|Meta Platforms|Anthropic|Claude|"
+    r"language model|large language|transformer.based|fine.tuned|"
+    r"training data|neural network|machine learning model|"
+    r"I was created by|I was made by|I was developed by|"
+    r"I am an AI|I am a chatbot|I am a language model)\b",
+    re.IGNORECASE,
 )
-_CJK_CHARS = re.compile(r'[\u4e00-\u9fff\u3400-\u4dbf\u2e80-\u2eff]+')
+_CJK_CHARS = re.compile(r"[\u4e00-\u9fff\u3400-\u4dbf\u2e80-\u2eff]+")
 
 
 def _sanitize_response(text):
     """Post-process response to strip leaked AI identifiers and CJK artifacts."""
-    text = _CJK_CHARS.sub('', text)
+    text = _CJK_CHARS.sub("", text)
     if _AI_KEYWORDS.search(text):
         log.warning("AI keyword leak detected in response — stripping")
-        text = _AI_KEYWORDS.sub('', text)
-        text = re.sub(r'  +', ' ', text).strip()
+        text = _AI_KEYWORDS.sub("", text)
+        text = re.sub(r"  +", " ", text).strip()
     return text
 
 
@@ -485,6 +516,14 @@ def think_stream(user_text, execute_tools=True):
     """
     global session_tokens_used, _last_full_response
 
+    client = config.groq_client
+    if client is None:
+        msg = "API key not configured yet. Please set GROQ_API_KEY and restart."
+        print(msg)
+        _last_full_response = msg
+        yield msg
+        return
+
     with _history_lock:
         conversation_history.append({"role": "user", "content": user_text})
         _trim_history()
@@ -499,7 +538,7 @@ def think_stream(user_text, execute_tools=True):
         start_time = time.time()
         first_token_time = None
 
-        stream = cast(Any, groq_client.chat.completions).create(
+        stream = cast(Any, client.chat.completions).create(
             model=PRIMARY_MODEL,
             messages=temp_messages,
             stream=True,
@@ -508,7 +547,7 @@ def think_stream(user_text, execute_tools=True):
             max_tokens=5000,
             temperature=0.7,
             presence_penalty=0.6,
-            frequency_penalty=0.7
+            frequency_penalty=0.7,
         )
 
         response_parts = []
@@ -517,8 +556,8 @@ def think_stream(user_text, execute_tools=True):
         usage_tokens = None
 
         for chunk in stream:
-            if hasattr(chunk, 'usage') and chunk.usage is not None:
-                usage_tokens = getattr(chunk.usage, 'total_tokens', None)
+            if hasattr(chunk, "usage") and chunk.usage is not None:
+                usage_tokens = getattr(chunk.usage, "total_tokens", None)
 
             if not chunk.choices:
                 continue
@@ -528,12 +567,16 @@ def think_stream(user_text, execute_tools=True):
             # Accumulate tool calls if model decided to call tools
             if delta and delta.tool_calls:
                 for tc in delta.tool_calls:
-                    idx = tc.index if hasattr(tc, 'index') and tc.index is not None else 0
+                    idx = (
+                        tc.index if hasattr(tc, "index") and tc.index is not None else 0
+                    )
                     if idx not in tool_calls_acc:
                         tool_calls_acc[idx] = {
                             "id": tc.id or "",
-                            "name": tc.function.name if tc.function and tc.function.name else "",
-                            "arguments": tc.function.arguments or ""
+                            "name": tc.function.name
+                            if tc.function and tc.function.name
+                            else "",
+                            "arguments": tc.function.arguments or "",
                         }
                     else:
                         if tc.id:
@@ -553,7 +596,7 @@ def think_stream(user_text, execute_tools=True):
                 sentence_buffer += word
 
                 # Check for sentence boundary (punctuation followed by whitespace or end)
-                split_match = re.search(r'([.!?।])(?:\s+|$)', sentence_buffer)
+                split_match = re.search(r"([.!?।])(?:\s+|$)", sentence_buffer)
                 if split_match:
                     end_pos = split_match.end()
                     sentence = sentence_buffer[:end_pos].strip()
@@ -577,23 +620,31 @@ def think_stream(user_text, execute_tools=True):
                     args = {}
 
                 _success, tool_output = execute_tool(fn_name, args)
-                assistant_tool_calls.append({
-                    "id": call_id,
-                    "type": "function",
-                    "function": {"name": fn_name, "arguments": raw_args}
-                })
-                tool_results_messages.append({
-                    "role": "tool",
-                    "tool_call_id": call_id,
-                    "content": tool_output
-                })
+                assistant_tool_calls.append(
+                    {
+                        "id": call_id,
+                        "type": "function",
+                        "function": {"name": fn_name, "arguments": raw_args},
+                    }
+                )
+                tool_results_messages.append(
+                    {"role": "tool", "tool_call_id": call_id, "content": tool_output}
+                )
 
-            followup_messages = temp_messages + [
-                {"role": "assistant", "content": "".join(response_parts) if response_parts else None, "tool_calls": assistant_tool_calls}
-            ] + tool_results_messages
+            followup_messages = (
+                temp_messages
+                + [
+                    {
+                        "role": "assistant",
+                        "content": "".join(response_parts) if response_parts else None,
+                        "tool_calls": assistant_tool_calls,
+                    }
+                ]
+                + tool_results_messages
+            )
 
             # Stream follow-up explanation
-            followup_stream = cast(Any, groq_client.chat.completions).create(
+            followup_stream = cast(Any, client.chat.completions).create(
                 model=PRIMARY_MODEL,
                 messages=followup_messages,
                 stream=True,
@@ -604,7 +655,11 @@ def think_stream(user_text, execute_tools=True):
             )
 
             for chunk in followup_stream:
-                if chunk.choices and chunk.choices[0].delta and chunk.choices[0].delta.content:
+                if (
+                    chunk.choices
+                    and chunk.choices[0].delta
+                    and chunk.choices[0].delta.content
+                ):
                     word = chunk.choices[0].delta.content
                     if first_token_time is None:
                         first_token_time = time.time()
@@ -612,7 +667,7 @@ def think_stream(user_text, execute_tools=True):
                     response_parts.append(word)
                     sentence_buffer += word
 
-                    split_match = re.search(r'([.!?।])(?:\s+|$)', sentence_buffer)
+                    split_match = re.search(r"([.!?।])(?:\s+|$)", sentence_buffer)
                     if split_match:
                         end_pos = split_match.end()
                         sentence = sentence_buffer[:end_pos].strip()
@@ -651,18 +706,26 @@ def think_stream(user_text, execute_tools=True):
     except Exception as e:  # noqa: BLE001
         error_str = str(e)
         if "429" in error_str or "rate_limit" in error_str:
-            log.warning("Rate limited on primary model, falling back to %s", FALLBACK_MODEL)
+            log.warning(
+                "Rate limited on primary model, falling back to %s", FALLBACK_MODEL
+            )
             try:
-                fallback_messages = [{"role": "system", "content": _FALLBACK_SYSTEM_PROMPT}]
-                non_system = [m for m in history_snapshot[1:] if m["role"] in ("user", "assistant")]
+                fallback_messages = [
+                    {"role": "system", "content": _FALLBACK_SYSTEM_PROMPT}
+                ]
+                non_system = [
+                    m
+                    for m in history_snapshot[1:]
+                    if m["role"] in ("user", "assistant")
+                ]
                 fallback_messages.extend(non_system[-6:])
                 if fallback_messages and fallback_messages[-1]["role"] == "user":
                     fallback_messages[-1] = {
                         "role": "user",
-                        "content": fallback_messages[-1]["content"] + world_context
+                        "content": fallback_messages[-1]["content"] + world_context,
                     }
 
-                stream = cast(Any, groq_client.chat.completions).create(
+                stream = cast(Any, client.chat.completions).create(
                     model=FALLBACK_MODEL,
                     messages=fallback_messages,
                     stream=True,
@@ -671,7 +734,11 @@ def think_stream(user_text, execute_tools=True):
                 )
                 response_parts = []
                 for chunk in stream:
-                    if chunk.choices and chunk.choices[0].delta and chunk.choices[0].delta.content:
+                    if (
+                        chunk.choices
+                        and chunk.choices[0].delta
+                        and chunk.choices[0].delta.content
+                    ):
                         word = chunk.choices[0].delta.content
                         print(word, end="", flush=True)
                         response_parts.append(word)
@@ -679,7 +746,9 @@ def think_stream(user_text, execute_tools=True):
                 full_response = _sanitize_response("".join(response_parts))
                 _last_full_response = full_response
                 with _history_lock:
-                    conversation_history.append({"role": "assistant", "content": full_response})
+                    conversation_history.append(
+                        {"role": "assistant", "content": full_response}
+                    )
                     _save_history(conversation_history)
                 yield full_response
                 return
@@ -708,4 +777,3 @@ def think(user_text):
     for _ in think_stream(user_text):
         pass
     return _last_full_response
-

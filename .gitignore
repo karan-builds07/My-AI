@@ -28,8 +28,18 @@ legacy_rvc_assets/
 # Screenshots
 screenshot_*.png
 
-# Log files
+# Log files & runtime directories
 *.log
+logs/
+
+# Backups & OS metadata
+*.bak
+*.old.exe
+*.old2.exe
+Thumbs.db
+.DS_Store
+.coverage
+coverage.xml
 
 # Stress test output
 stress_test_results.json

@@ -23,7 +23,14 @@ except (AttributeError, io.UnsupportedOperation):
     pass
 
 # Dynamically resolve the path from this script's location
-base = pathlib.Path(__file__).resolve().parent / "zoro_env310" / "Lib" / "site-packages" / "fairseq" / "dataclass"
+base = (
+    pathlib.Path(__file__).resolve().parent
+    / "zoro_env310"
+    / "Lib"
+    / "site-packages"
+    / "fairseq"
+    / "dataclass"
+)
 
 if not base.exists():
     print(f"❌ fairseq dataclass directory not found at: {base}")
@@ -75,7 +82,9 @@ elif unpatched_block in t2:
     print("✅ Patch 2 applied: Fixed MISSING type validation in initialize.py")
     patches_applied += 1
 else:
-    print("⚠️ Patch 2 target string not found in initialize.py (may already be modified)")
+    print(
+        "⚠️ Patch 2 target string not found in initialize.py (may already be modified)"
+    )
 
 
 if patches_applied > 0:

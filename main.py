@@ -43,12 +43,12 @@ def main():
             user_input = input("\n⌨️ You (type here): ")
 
             # Secret kill-switch to safely close the program
-            if user_input.lower() in ['exit', 'quit']:
+            if user_input.lower() in ["exit", "quit"]:
                 print("Shutting down...")
                 break
 
             # Memory wipe command
-            if user_input.lower() in ['forget', '/forget', 'clear memory']:
+            if user_input.lower() in ["forget", "/forget", "clear memory"]:
                 brain.clear_history()
                 continue
 
